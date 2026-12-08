@@ -1,482 +1,674 @@
-# Ex.No: 10 – IMPLEMENTATION OF 2D GAME
+# Ex.No: 10  Implementation of 3D Game using unity
 
-**DATE:** 7/12/2026
+### DATE: 08/12/2026                                                                           
+### REGISTER NUMBER : 212224240145
+### AIM:
 
-**REGISTER NUMBER:** 212224240145
+To develop a 3D Cartoon Circuit Racing Game using Unity 3D with player-controlled car movement, AI opponent navigation, lap counting, speedometer and race timer.
 
-## AIM:
-
-To develop a 2D strategy-based battle game named **"Grid Skirmish – AI Tactical Battle"** using Unity, in which enemy units use Artificial Intelligence to make decisions, move strategically, select targets and attack the player's units.
-
-## ALGORITHM:
-
-1. Start the Unity game development environment.
-2. Create a new 2D game project.
-3. Generate a 7 × 7 grid-based game board.
-4. Create three types of units: Knight, Archer and Scout.
-5. Initialize player and enemy teams with different health, movement range and attack power.
-6. Allow the player to select units and move them across the grid.
-7. Calculate the reachable positions using Breadth-First Search (BFS).
-8. Implement Utility-Based AI for enemy decision-making.
-9. Calculate the AI score based on attack damage, kill bonus, cover bonus, threat and distance.
-10. Select the best movement position and attack target based on the highest utility score.
-11. Display enemy decisions and scores on the game screen.
-12. Continue alternating player and enemy turns until one team is defeated.
-13. Display the winning team and stop the game.
-
-## PROGRAM:
+### Algorithm:
 ```
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
+# ALGORITHM FOR 3D CARTOON CIRCUIT RACING GAME
+
+**Platform:** PC  
+**Development Tool:** Unity 3D – Built-In Render Pipeline  
+**Programming Language:** C#
+
+## 1. Main Algorithm
+
+1. Start the Unity application and create a new 3D project using the Built-In Render Pipeline.
+2. Create the main racing scene and organize the project folders for scripts, materials, models, prefabs, audio and UI.
+3. Create a ground plane and apply a green material to represent the grass area.
+4. Construct a rectangular racing circuit using road sections. Apply a dark grey material to the road.
+5. Create road barriers around the circuit to prevent the cars from leaving the track.
+6. Add continuous white road-edge markings and dashed white centre lines to improve track visibility.
+7. Create the player car using 3D objects. Add the body, cabin, wheels and headlights.
+8. Attach a Rigidbody and WheelColliders to the player car to enable physics-based movement.
+9. Develop the CarController script to handle acceleration, braking, reverse movement and steering using keyboard inputs.
+10. Configure the steering system to provide smooth turning and stable movement at different speeds.
+11. Create a camera-follow system to track the player car during the race.
+12. Develop a speedometer to calculate the car's speed and display it in kilometres per hour.
+13. Create an AI opponent car and attach a Rigidbody and collider.
+14. Place waypoints along the centre of the racing track to define the AI car's route.
+15. Develop the AIController script to move the opponent car between waypoints, rotate towards the next target and continue following the circuit.
+16. Add intermediate waypoints around corners to improve the AI car's turning behaviour.
+17. Create a finish-line trigger and develop a lap-counting system to detect when the player completes a lap.
+18. Create a race timer to calculate and display the total race duration.
+19. Design the user interface with a lap counter, speedometer, timer and race completion message.
+20. Implement a race countdown system displaying 3, 2, 1 and GO before starting the race.
+21. Enable player and AI car movement after the countdown finishes and start the race timer.
+22. Detect lap completion and update the lap counter until the required number of laps is completed.
+23. Display the race completion message when the player finishes the required laps.
+24. Test the complete game, identify movement and collision problems, adjust vehicle physics and steering values, and improve AI waypoint navigation.
+25. Build and export the completed racing game for PC.
+
+## 2. Player Car Movement Algorithm
+
+1. Start the player car controller.
+2. Read keyboard inputs from the player.
+3. If W is pressed, accelerate the car.
+4. If S is pressed, apply braking or reverse movement.
+5. If A is pressed, steer the car left.
+6. If D is pressed, steer the car right.
+7. If Space is pressed, apply the handbrake.
+8. Adjust steering based on vehicle speed.
+9. Apply motor torque and steering to the WheelColliders.
+10. Update the visible wheel positions.
+11. Repeat until the race ends.
+
+## 3. AI Car Navigation Algorithm
+
+1. Start the AI controller.
+2. Load the predefined waypoint positions.
+3. Identify the current target waypoint.
+4. Calculate the direction and distance between the AI car and the target waypoint.
+5. Rotate the AI car towards the target direction.
+6. Move the AI car towards the waypoint.
+7. Reduce speed when approaching a waypoint.
+8. Check whether the AI car has reached the target.
+9. If reached, select the next waypoint.
+10. If the last waypoint is reached, return to the first waypoint.
+11. Repeat until the race ends.
+
+## 4. Lap Counting Algorithm
+
+1. Start the lap management system.
+2. Initialize the lap counter to zero.
+3. Wait for the race countdown to finish.
+4. Detect the player car entering the finish-line trigger.
+5. Check whether the player has already been counted during the current crossing.
+6. If not counted, increment the lap counter by one.
+7. Update the lap display.
+8. Check whether the required number of laps has been completed.
+9. If completed, stop the race timer and display the race completion message.
+10. Otherwise, continue the race.
+
+## 5. Overall Game Flow
+
+1. Start the game.
+2. Initialize the racing scene, track and cars.
+3. Initialize the player and AI controllers.
+4. Display the race countdown.
+5. Start the race and timer.
+6. Read player keyboard inputs and control the player car.
+7. Move the AI car along the waypoint path.
+8. Update the camera and speedometer.
+9. Check whether the player crosses the finish line.
+10. If the player crosses the finish line, increment the lap counter.
+11. Check whether the required number of laps is completed.
+12. If the required laps are not completed, continue the race.
+13. If the required laps are completed, stop the timer and display the race completion message.
+14. End the game.
+
+## 6. Expected Output
+
+- A 3D rectangular racing circuit with road markings and barriers.
+- A controllable player racing car.
+- An AI opponent that follows the circuit using waypoints.
+- Smooth acceleration, braking, reverse and steering.
+- A camera that follows the player car.
+- A real-time speedometer.
+- A race countdown and timer.
+- Automatic lap counting.
+- A race completion screen.
+```  
+### Program:
+```c#
+
+/* ============================================================
+   PROGRAM 1: CarController.cs
+   Player car movement, steering, acceleration and braking
+   ============================================================ */
+
 using UnityEngine;
-using UnityEngine.Tilemaps;
-using Random = UnityEngine.Random;
 
-// Attach to any GameObject (for example an empty one) and press Play.
-public class GridSkirmishVisual : MonoBehaviour
+public class CarController : MonoBehaviour
 {
-    const int N = 7;
+    public WheelCollider frontLeft;
+    public WheelCollider frontRight;
+    public WheelCollider rearLeft;
+    public WheelCollider rearRight;
 
-    class Unit
-    {
-        public string Name;
-        public bool IsPlayer, Done;
-        public Vector2Int Pos;
-        public int Hp, MaxHp, Move, Range, Damage;
-        public SpriteRenderer View;
-    }
+    public Transform wheelFL;
+    public Transform wheelFR;
+    public Transform wheelRL;
+    public Transform wheelRR;
 
-    class Plan
-    {
-        public Vector2Int Tile;
-        public Unit Target;
-        public float Score;
-        public int Attack, Cover, Threat;
-    }
+    public float motorTorque = 350f;
+    public float reverseTorque = 180f;
+    public float brakeForce = 3000f;
+    public float maxSpeed = 25f;
+    public float maxReverseSpeed = 8f;
+    public float accelerationRate = 400f;
 
-    [Header("Utility AI weights (try changing these)")]
-    public float attackWeight = 4f;
-    public float killBonus = 20f;
-    public float coverBonus = 3f;
-    public float threatWeight = 0.4f;
-    public float lowHealthThreatWeight = 1.5f;
-    public float distanceWeight = 1.5f;
+    public float maxSteerAngle = 12f;
+    public float highSpeedSteerAngle = 6f;
+    public float steeringSmoothness = 70f;
 
-    readonly HashSet<Vector2Int> rocks = new HashSet<Vector2Int>
-        { new Vector2Int(2, 3), new Vector2Int(4, 3), new Vector2Int(3, 5) };
-    readonly HashSet<Vector2Int> forest = new HashSet<Vector2Int>
-        { new Vector2Int(1, 4), new Vector2Int(5, 2), new Vector2Int(3, 3), new Vector2Int(5, 5), new Vector2Int(1, 1) };
-    static readonly Vector2Int[] Directions =
-        { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
-
-    readonly List<Unit> units = new List<Unit>();
-    readonly List<string> aiLog = new List<string>();
-    Unit selected;
-    bool hasMoved, gameOver, busy;   // busy = an animation is playing
-    int turn;
-    string message;
-
-    public float secondsPerStep = 0.15f;
-
-    Camera cam;
-    Tilemap board;
+    private Rigidbody rb;
+    private float horizontalInput;
+    private float verticalInput;
+    private float currentMotorTorque;
+    private float currentSteerAngle;
+    private float currentBrakeForce;
 
     void Start()
     {
-        Screen.orientation = ScreenOrientation.LandscapeLeft;   // phones: stay sideways
-        BuildScene();
-        NewGame();
+        rb = GetComponent<Rigidbody>();
+        rb.centerOfMass = new Vector3(0f, -0.4f, 0f);
     }
 
-    void NewGame()
-    {
-        StopAllCoroutines();
-        busy = false;
-        foreach (Unit u in units) Destroy(u.View.gameObject);
-        units.Clear();
-        aiLog.Clear();
-        AddTeams("Knight", 3, 12, 3, 1, 4);
-        AddTeams("Archer", 1, 8, 2, 3, 3);
-        AddTeams("Scout", 5, 9, 4, 1, 3);
-        selected = null;
-        hasMoved = gameOver = false;
-        turn = 1;
-        message = "Turn 1: your move.";
-        foreach (Unit u in units) CreateView(u);
-    }
-
-    // ---------- Scene and sprites, all generated in code ----------
-    void BuildScene()
-    {
-        cam = Camera.main;
-        if (cam == null) cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
-        cam.orthographic = true;
-        cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.08f, 0.13f, 0.24f);
-
-        var grid = new GameObject("Board").AddComponent<Grid>();
-        var map = new GameObject("Tilemap");
-        map.transform.SetParent(grid.transform);
-        board = map.AddComponent<Tilemap>();
-        map.AddComponent<TilemapRenderer>();
-
-        var tile = ScriptableObject.CreateInstance<Tile>();
-        tile.sprite = MakeSprite((x, y) => Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) < 0.94f);
-        for (int x = 0; x < N; x++)
-            for (int y = 0; y < N; y++)
-            {
-                var cell = new Vector3Int(x, y, 0);
-                board.SetTile(cell, tile);
-                board.SetTileFlags(cell, TileFlags.None);   // allows recolouring
-
-                var p = new Vector2Int(x, y);
-                if (rocks.Contains(p))
-                    Decorate(p, MakeSprite((a, b) => a * a + 2 * b * b < 0.5f), new Color(0.3f, 0.32f, 0.38f));
-                if (forest.Contains(p))   // a simple tree
-                    Decorate(p, MakeSprite((a, b) => b > -0.4f && b < 0.7f && Mathf.Abs(a) < (0.7f - b) * 0.5f
-                                                  || b <= -0.4f && b > -0.7f && Mathf.Abs(a) < 0.1f),
-                             new Color(0.15f, 0.4f, 0.2f));
-            }
-    }
-
-    // shape(x, y) says whether a pixel is filled; x and y run from -1 to 1
-    static Sprite MakeSprite(Func<float, float, bool> shape)
-    {
-        const int S = 64;
-        var texture = new Texture2D(S, S) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-        for (int i = 0; i < S; i++)
-            for (int j = 0; j < S; j++)
-                texture.SetPixel(i, j, shape((i + 0.5f) / S * 2 - 1, (j + 0.5f) / S * 2 - 1) ? Color.white : Color.clear);
-        texture.Apply();
-        return Sprite.Create(texture, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), S);
-    }
-
-    static Vector3 World(Vector2Int p) { return new Vector3(p.x + 0.5f, p.y + 0.5f, 0); }
-
-    SpriteRenderer Decorate(Vector2Int p, Sprite sprite, Color color)
-    {
-        var renderer = new GameObject("Sprite").AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite;
-        renderer.color = color;
-        renderer.sortingOrder = 1;
-        renderer.transform.position = World(p);
-        return renderer;
-    }
-
-    // Knight = shield, Archer = triangle, Scout = diamond
-    void CreateView(Unit u)
-    {
-        Func<float, float, bool> shape;
-        if (u.Name == "Knight") shape = (x, y) => Mathf.Abs(x) < 0.6f && y < 0.65f && y > Mathf.Abs(x) - 0.7f;
-        else if (u.Name == "Archer") shape = (x, y) => y > -0.6f && Mathf.Abs(x) < (0.7f - y) * 0.55f;
-        else shape = (x, y) => Mathf.Abs(x) + Mathf.Abs(y) < 0.7f;
-
-        u.View = Decorate(u.Pos, MakeSprite(shape), Color.white);
-        u.View.name = (u.IsPlayer ? "Player " : "Enemy ") + u.Name;
-        u.View.sortingOrder = 2;
-    }
-
-    // Keeps colours, visibility and the camera up to date
     void Update()
     {
-        // Fit the board into the left 62% of the window; the rest is for the text panel
-        float size = Mathf.Max(3.8f, 7.4f / (1.24f * cam.aspect));
-        cam.orthographicSize = size;
-        cam.transform.position = new Vector3(-0.2f + size * cam.aspect, 3.5f, -10);
+        horizontalInput = Input.GetAxis("Horizontal");
+        verticalInput = Input.GetAxis("Vertical");
+    }
 
-        List<Vector2Int> moves = selected != null && !hasMoved && !busy ? Reachable(selected) : new List<Vector2Int>();
-        for (int x = 0; x < N; x++)
-            for (int y = 0; y < N; y++)
-            {
-                var p = new Vector2Int(x, y);
-                Color color = forest.Contains(p) ? new Color(0.65f, 0.82f, 0.55f) : new Color(0.9f, 0.92f, 0.95f);
-                if (moves.Contains(p)) color = new Color(0.95f, 0.76f, 0.3f);
-                Unit u = UnitAt(p);
-                if (u != null && u == selected) color = new Color(0.55f, 0.85f, 1f);
-                if (u != null && selected != null && hasMoved && !u.IsPlayer && Distance(selected.Pos, p) <= selected.Range)
-                    color = new Color(1f, 0.55f, 0.5f);
-                board.SetColor(new Vector3Int(x, y, 0), color);
-            }
+    void FixedUpdate()
+    {
+        MoveCar();
+        SteerCar();
+        ApplyBrakes();
+        UpdateWheelPositions();
+    }
 
-        foreach (Unit u in units)
+    void MoveCar()
+    {
+        float speed = Vector3.Dot(rb.velocity, transform.forward);
+
+        float targetTorque = 0f;
+        currentBrakeForce = 0f;
+
+        if (verticalInput > 0.1f)
         {
-            u.View.enabled = u.Hp > 0;
-            Color color = u.IsPlayer ? new Color(0.1f, 0.48f, 0.45f) : new Color(0.72f, 0.26f, 0.23f);
-            u.View.color = u.Done ? Color.Lerp(color, Color.gray, 0.65f) : color;
+            if (speed < -0.5f)
+                currentBrakeForce = brakeForce;
+            else if (speed < maxSpeed)
+                targetTorque = verticalInput * motorTorque;
         }
-    }
-
-    // ---------- Animation ----------
-    // Shortest path, so units walk around rocks and other units
-    List<Vector2Int> Path(Unit unit, Vector2Int goal)
-    {
-        var parent = new Dictionary<Vector2Int, Vector2Int> { { unit.Pos, unit.Pos } };
-        var queue = new Queue<Vector2Int>();
-        queue.Enqueue(unit.Pos);
-        while (queue.Count > 0)
+        else if (verticalInput < -0.1f)
         {
-            Vector2Int p = queue.Dequeue();
-            foreach (Vector2Int d in Directions)
-            {
-                Vector2Int next = p + d;
-                if (next.x < 0 || next.y < 0 || next.x >= N || next.y >= N) continue;
-                if (parent.ContainsKey(next) || rocks.Contains(next) || UnitAt(next) != null) continue;
-                parent[next] = p;
-                queue.Enqueue(next);
-            }
+            if (speed > 0.5f)
+                currentBrakeForce = brakeForce;
+            else if (speed > -maxReverseSpeed)
+                targetTorque = verticalInput * reverseTorque;
         }
-        var path = new List<Vector2Int>();
-        for (Vector2Int p = goal; p != unit.Pos; p = parent[p]) path.Insert(0, p);
-        return path;
+
+        currentMotorTorque = Mathf.MoveTowards(
+            currentMotorTorque,
+            targetTorque,
+            accelerationRate * Time.fixedDeltaTime
+        );
+
+        frontLeft.motorTorque = 0f;
+        frontRight.motorTorque = 0f;
+
+        rearLeft.motorTorque = currentMotorTorque;
+        rearRight.motorTorque = currentMotorTorque;
     }
 
-    IEnumerator Slide(Transform t, Vector3 to, float seconds)
+    void SteerCar()
     {
-        Vector3 from = t.position;
-        for (float time = 0; time < seconds; time += Time.deltaTime)
-        {
-            t.position = Vector3.Lerp(from, to, time / seconds);
-            yield return null;
-        }
-        t.position = to;
+        float speed = rb.velocity.magnitude;
+        float speedFactor = Mathf.Clamp01(speed / maxSpeed);
+
+        float allowedAngle = Mathf.Lerp(
+            maxSteerAngle,
+            highSpeedSteerAngle,
+            speedFactor
+        );
+
+        float targetAngle = -horizontalInput * allowedAngle;
+
+        currentSteerAngle = Mathf.MoveTowards(
+            currentSteerAngle,
+            targetAngle,
+            steeringSmoothness * Time.fixedDeltaTime
+        );
+
+        frontLeft.steerAngle = currentSteerAngle;
+        frontRight.steerAngle = currentSteerAngle;
     }
 
-    IEnumerator MoveUnit(Unit u, Vector2Int goal)
+    void ApplyBrakes()
     {
-        foreach (Vector2Int step in Path(u, goal))
-            yield return Slide(u.View.transform, World(step), secondsPerStep);
-        u.Pos = goal;
+        float brake = currentBrakeForce;
+
+        if (Input.GetKey(KeyCode.Space))
+            brake = brakeForce;
+
+        frontLeft.brakeTorque = brake;
+        frontRight.brakeTorque = brake;
+        rearLeft.brakeTorque = brake;
+        rearRight.brakeTorque = brake;
     }
 
-    // Lunge towards the target, apply damage, step back
-    IEnumerator AnimateAttack(Unit attacker, Unit defender, List<string> output)
+    void UpdateWheelPositions()
     {
-        Vector3 home = World(attacker.Pos);
-        yield return Slide(attacker.View.transform, Vector3.Lerp(home, World(defender.Pos), 0.4f), 0.12f);
-        output.Add(Attack(attacker, defender));
-        yield return Slide(attacker.View.transform, home, 0.12f);
+        UpdateWheel(frontLeft, wheelFL);
+        UpdateWheel(frontRight, wheelFR);
+        UpdateWheel(rearLeft, wheelRL);
+        UpdateWheel(rearRight, wheelRR);
     }
 
-    void AddTeams(string name, int x, int hp, int move, int range, int damage)
+    void UpdateWheel(WheelCollider collider, Transform wheel)
     {
-        foreach (bool isPlayer in new[] { true, false })
-        {
-            units.Add(new Unit
-            {
-                Name = name, IsPlayer = isPlayer,
-                Pos = isPlayer ? new Vector2Int(x, 0) : new Vector2Int(N - 1 - x, N - 1),
-                Hp = hp, MaxHp = hp, Move = move, Range = range, Damage = damage
-            });
-        }
-    }
-
-    // ---------- Rules ----------
-    List<Unit> Alive(bool isPlayer) { return units.Where(u => u.IsPlayer == isPlayer && u.Hp > 0).ToList(); }
-    Unit UnitAt(Vector2Int p) { return units.FirstOrDefault(u => u.Hp > 0 && u.Pos == p); }
-    static int Distance(Vector2Int a, Vector2Int b) { return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y); }
-    int DamageDealt(Unit attacker, Unit defender) { return attacker.Damage - (forest.Contains(defender.Pos) ? 1 : 0); }
-
-    // Breadth-first search: every tile the unit can reach this turn
-    List<Vector2Int> Reachable(Unit unit)
-    {
-        var steps = new Dictionary<Vector2Int, int> { { unit.Pos, 0 } };
-        var queue = new Queue<Vector2Int>();
-        queue.Enqueue(unit.Pos);
-        while (queue.Count > 0)
-        {
-            Vector2Int p = queue.Dequeue();
-            if (steps[p] >= unit.Move) continue;
-            foreach (Vector2Int d in Directions)
-            {
-                Vector2Int next = p + d;
-                if (next.x < 0 || next.y < 0 || next.x >= N || next.y >= N) continue;
-                if (steps.ContainsKey(next) || rocks.Contains(next) || UnitAt(next) != null) continue;
-                steps[next] = steps[p] + 1;
-                queue.Enqueue(next);
-            }
-        }
-        return steps.Keys.ToList();
-    }
-
-    string Attack(Unit attacker, Unit defender)
-    {
-        int damage = DamageDealt(attacker, defender);
-        defender.Hp -= damage;
-        if (Alive(true).Count == 0 || Alive(false).Count == 0) gameOver = true;
-        return attacker.Name + " hits " + defender.Name + " for " + damage + (defender.Hp <= 0 ? " and defeats it." : ".");
-    }
-
-    // ---------- Player turn ----------
-    void ClickTile(Vector2Int p)
-    {
-        if (gameOver || busy) return;
-        Unit clicked = UnitAt(p);
-
-        if (selected != null && hasMoved)
-        {
-            if (clicked == selected) Finish(selected.Name + " waits.");
-            else if (clicked != null && !clicked.IsPlayer && Distance(selected.Pos, p) <= selected.Range)
-                StartCoroutine(PlayerAttack(clicked));
+        if (collider == null || wheel == null)
             return;
-        }
 
-        if (selected != null && (clicked == selected || Reachable(selected).Contains(p)))
-        {
-            StartCoroutine(PlayerMove(p));
-            return;
-        }
+        Vector3 position;
+        Quaternion rotation;
 
-        if (clicked != null && clicked.IsPlayer && !clicked.Done)
-        {
-            selected = clicked;
-            message = clicked.Name + " selected. Choose an orange tile.";
-        }
-    }
+        collider.GetWorldPose(out position, out rotation);
 
-    IEnumerator PlayerMove(Vector2Int goal)
-    {
-        busy = true;
-        yield return MoveUnit(selected, goal);
-        busy = false;
-        hasMoved = true;
-        if (!Alive(false).Any(e => Distance(selected.Pos, e.Pos) <= selected.Range))
-            Finish(selected.Name + " moved.");
-        else
-            message = "Click a red-tiled enemy to attack, or your unit to wait.";
-    }
-
-    IEnumerator PlayerAttack(Unit target)
-    {
-        busy = true;
-        var output = new List<string>();
-        yield return AnimateAttack(selected, target, output);
-        busy = false;
-        Finish(output[0]);
-    }
-
-    void Finish(string result)
-    {
-        selected.Done = true;
-        selected = null;
-        hasMoved = false;
-        message = gameOver ? "You win!" : result;
-        if (!gameOver && Alive(true).All(u => u.Done)) StartCoroutine(EnemyTurn());
-    }
-
-    // ---------- Utility AI ----------
-    // Score every (tile, target) pair and keep the best one
-    Plan Choose(Unit enemy)
-    {
-        Plan best = null;
-        List<Unit> foes = Alive(true);
-        foreach (Vector2Int tile in Reachable(enemy))
-        {
-            int threat = foes.Where(f => Distance(tile, f.Pos) <= f.Move + f.Range).Sum(f => f.Damage);
-            int cover = forest.Contains(tile) ? 1 : 0;
-            int nearest = foes.Min(f => Distance(tile, f.Pos));
-
-            var targets = new List<Unit> { null };   // null means "do not attack"
-            targets.AddRange(foes.Where(f => Distance(tile, f.Pos) <= enemy.Range));
-
-            foreach (Unit target in targets)
-            {
-                float attack = 0;
-                if (target != null)
-                {
-                    int damage = DamageDealt(enemy, target);
-                    attack = damage * attackWeight
-                           + (target.Hp <= damage ? killBonus : 0)
-                           + (target.MaxHp - target.Hp);
-                }
-                float score = attack
-                            + cover * coverBonus
-                            - threat * (enemy.Hp <= 5 ? lowHealthThreatWeight : threatWeight)
-                            - nearest * distanceWeight
-                            + Random.value * 0.5f;
-                if (best == null || score > best.Score)
-                    best = new Plan { Tile = tile, Target = target, Score = score,
-                                      Attack = (int)attack, Cover = (int)(cover * coverBonus), Threat = threat };
-            }
-        }
-        return best;
-    }
-
-    IEnumerator EnemyTurn()
-    {
-        busy = true;
-        message = "Enemy turn...";
-        selected = null;
-        hasMoved = false;
-        aiLog.Clear();
-        foreach (Unit enemy in Alive(false))
-        {
-            if (gameOver) break;
-            Plan plan = Choose(enemy);
-            yield return new WaitForSeconds(0.25f);
-            yield return MoveUnit(enemy, plan.Tile);
-            string line = enemy.Name + ": score " + plan.Score.ToString("0") + " (attack " + plan.Attack +
-                          ", cover " + plan.Cover + ", threat " + plan.Threat + ")";
-            if (plan.Target != null)
-            {
-                var output = new List<string>();
-                yield return AnimateAttack(enemy, plan.Target, output);
-                line += ". " + output[0];
-            }
-            aiLog.Add(line);
-        }
-        foreach (Unit u in units) u.Done = false;
-        if (!gameOver) turn++;
-        message = gameOver ? (Alive(true).Count > 0 ? "You win!" : "The enemy wins.") : "Turn " + turn + ": your move.";
-        busy = false;
-    }
-
-    // ---------- Text panel and mouse input ----------
-    // IMGUI events work with both the old and new Unity input systems
-    void OnGUI()
-    {
-        Event e = Event.current;
-        if (e.type == EventType.MouseDown && e.button == 0)
-        {
-            Vector3 world = cam.ScreenToWorldPoint(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y, 10));
-            var p = new Vector2Int(Mathf.FloorToInt(world.x), Mathf.FloorToInt(world.y));
-            if (p.x >= 0 && p.y >= 0 && p.x < N && p.y < N) ClickTile(p);
-        }
-
-        float scale = Mathf.Min(Screen.width / 800f, Screen.height / 450f);
-
-        // Health numbers under each unit
-        var centred = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-        centred.fontSize = Mathf.RoundToInt(13 * scale);
-        centred.normal.textColor = Color.black;
-        foreach (Unit u in units.Where(unit => unit.Hp > 0))
-        {
-            Vector3 s = cam.WorldToScreenPoint(u.View.transform.position + Vector3.down * 0.34f);
-            GUI.Label(new Rect(s.x - 40 * scale, Screen.height - s.y - 10 * scale, 80 * scale, 20 * scale), u.Hp + "/" + u.MaxHp, centred);
-        }
-
-        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-        GUI.Label(new Rect(500, 10, 290, 40), message);
-        GUI.enabled = !busy && !gameOver;
-        if (GUI.Button(new Rect(500, 55, 100, 30), "End turn")) StartCoroutine(EnemyTurn());
-        GUI.enabled = true;
-        if (GUI.Button(new Rect(610, 55, 100, 30), "New game")) NewGame();
-        GUI.Label(new Rect(500, 95, 290, 130),
-            "Shield = Knight: move 3, range 1, damage 4\nTriangle = Archer: move 2, range 3, damage 3\n" +
-            "Diamond = Scout: move 4, range 1, damage 3\nTrees reduce damage taken by 1.\nRocks block movement.");
-        GUI.Label(new Rect(500, 230, 290, 250), "Why the enemy did that:\n\n" + string.Join("\n\n", aiLog));
+        wheel.position = position;
+        wheel.rotation = rotation * Quaternion.Euler(0f, 0f, 90f);
     }
 }
+
+
+/* ============================================================
+   PROGRAM 2: CameraFollow.cs
+   Camera follows the player car
+   ============================================================ */
+
+using UnityEngine;
+
+public class CameraFollow : MonoBehaviour
+{
+    public Transform target;
+
+    public float distance = 10f;
+    public float height = 6f;
+    public float lookAhead = 4f;
+    public float smoothSpeed = 5f;
+
+    void LateUpdate()
+    {
+        if (target == null)
+            return;
+
+        Vector3 desiredPosition = target.TransformPoint(
+            new Vector3(0f, height, -distance)
+        );
+
+        transform.position = Vector3.Lerp(
+            transform.position,
+            desiredPosition,
+            smoothSpeed * Time.deltaTime
+        );
+
+        Vector3 lookPosition =
+            target.position + target.forward * lookAhead;
+
+        Quaternion desiredRotation = Quaternion.LookRotation(
+            lookPosition - transform.position
+        );
+
+        transform.rotation = Quaternion.Lerp(
+            transform.rotation,
+            desiredRotation,
+            smoothSpeed * Time.deltaTime
+        );
+    }
+}
+
+
+/* ============================================================
+   PROGRAM 3: Speedometer.cs
+   Displays player car speed in KM/H
+   ============================================================ */
+
+using UnityEngine;
+using TMPro;
+
+public class Speedometer : MonoBehaviour
+{
+    public Rigidbody carRigidbody;
+    public TextMeshProUGUI speedText;
+
+    void Update()
+    {
+        if (carRigidbody == null || speedText == null)
+            return;
+
+        float speed = carRigidbody.velocity.magnitude * 3.6f;
+
+        speedText.text = "SPEED: " +
+                         Mathf.RoundToInt(speed) +
+                         " KM/H";
+    }
+}
+
+
+/* ============================================================
+   PROGRAM 4: AIController.cs
+   AI opponent follows the waypoint circuit
+   ============================================================ */
+
+using UnityEngine;
+
+public class AIController : MonoBehaviour
+{
+    public Transform[] waypoints;
+
+    public float speed = 3.5f;
+    public float turnSpeed = 180f;
+    public float reachDistance = 1.5f;
+    public float slowDownDistance = 5f;
+
+    private int currentWaypoint = 0;
+    private Rigidbody rb;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+
+        if (rb == null)
+        {
+            Debug.LogError("AICar Rigidbody is missing!");
+            enabled = false;
+            return;
+        }
+
+        rb.centerOfMass = new Vector3(0f, -0.3f, 0f);
+    }
+
+    void FixedUpdate()
+    {
+        if (waypoints == null || waypoints.Length == 0)
+            return;
+
+        MoveTowardsWaypoint();
+    }
+
+    void MoveTowardsWaypoint()
+    {
+        int safety = 0;
+
+        while (safety < waypoints.Length)
+        {
+            if (waypoints[currentWaypoint] == null)
+                return;
+
+            Vector3 targetPosition =
+                waypoints[currentWaypoint].position;
+
+            targetPosition.y = rb.position.y;
+
+            float distance = Vector3.Distance(
+                rb.position,
+                targetPosition
+            );
+
+            if (distance > reachDistance)
+                break;
+
+            currentWaypoint++;
+
+            if (currentWaypoint >= waypoints.Length)
+                currentWaypoint = 0;
+
+            safety++;
+        }
+
+        Vector3 direction =
+            waypoints[currentWaypoint].position - rb.position;
+
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.01f)
+            return;
+
+        Quaternion targetRotation =
+            Quaternion.LookRotation(direction.normalized);
+
+        Quaternion newRotation = Quaternion.RotateTowards(
+            rb.rotation,
+            targetRotation,
+            turnSpeed * Time.fixedDeltaTime
+        );
+
+        rb.MoveRotation(newRotation);
+
+        float currentSpeed = speed;
+        float distanceToWaypoint = direction.magnitude;
+
+        if (distanceToWaypoint < slowDownDistance)
+        {
+            currentSpeed = Mathf.Lerp(
+                1.5f,
+                speed,
+                distanceToWaypoint / slowDownDistance
+            );
+        }
+
+        Vector3 movement =
+            direction.normalized *
+            currentSpeed *
+            Time.fixedDeltaTime;
+
+        rb.MovePosition(rb.position + movement);
+    }
+}
+
+
+/* ============================================================
+   PROGRAM 5: LapManager.cs
+   Manages laps, race timer and race completion
+   ============================================================ */
+
+using UnityEngine;
+using TMPro;
+
+public class LapManager : MonoBehaviour
+{
+    public TextMeshProUGUI lapText;
+    public TextMeshProUGUI timerText;
+    public TextMeshProUGUI finishText;
+
+    public int totalLaps = 3;
+
+    private int currentLap = 0;
+    private float raceTime = 0f;
+    private bool raceStarted = false;
+    private bool raceFinished = false;
+
+    void Start()
+    {
+        UpdateLapText();
+
+        if (finishText != null)
+            finishText.text = "";
+
+        if (timerText != null)
+            timerText.text = "TIME: 00:00";
+    }
+
+    void Update()
+    {
+        if (!raceStarted || raceFinished)
+            return;
+
+        raceTime += Time.deltaTime;
+
+        int minutes = Mathf.FloorToInt(raceTime / 60f);
+        int seconds = Mathf.FloorToInt(raceTime % 60f);
+
+        if (timerText != null)
+        {
+            timerText.text = "TIME: " +
+                             minutes.ToString("00") + ":" +
+                             seconds.ToString("00");
+        }
+    }
+
+    public void StartRace()
+    {
+        raceStarted = true;
+    }
+
+    public void CompleteLap()
+    {
+        if (!raceStarted || raceFinished)
+            return;
+
+        currentLap++;
+        UpdateLapText();
+
+        if (currentLap >= totalLaps)
+        {
+            raceFinished = true;
+
+            if (finishText != null)
+                finishText.text = "RACE FINISHED!";
+        }
+    }
+
+    void UpdateLapText()
+    {
+        if (lapText != null)
+        {
+            lapText.text = "LAP: " +
+                           currentLap + " / " +
+                           totalLaps;
+        }
+    }
+}
+
+
+/* ============================================================
+   PROGRAM 6: FinishLineTrigger.cs
+   Detects player car crossing the finish line
+   ============================================================ */
+
+using UnityEngine;
+using System.Collections.Generic;
+
+public class FinishLineTrigger : MonoBehaviour
+{
+    public LapManager lapManager;
+
+    private HashSet<Collider> playerColliders =
+        new HashSet<Collider>();
+
+    private bool lapCounted = false;
+
+    private void OnTriggerEnter(Collider other)
+    {
+        Rigidbody carRigidbody =
+            other.GetComponentInParent<Rigidbody>();
+
+        if (carRigidbody == null)
+            return;
+
+        if (!carRigidbody.CompareTag("Player"))
+            return;
+
+        playerColliders.Add(other);
+
+        if (!lapCounted)
+        {
+            lapCounted = true;
+
+            if (lapManager != null)
+            {
+                lapManager.CompleteLap();
+                Debug.Log("Lap counted once!");
+            }
+            else
+            {
+                Debug.LogError("LapManager is not assigned!");
+            }
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        Rigidbody carRigidbody =
+            other.GetComponentInParent<Rigidbody>();
+
+        if (carRigidbody == null)
+            return;
+
+        if (!carRigidbody.CompareTag("Player"))
+            return;
+
+        playerColliders.Remove(other);
+
+        if (playerColliders.Count == 0)
+        {
+            lapCounted = false;
+        }
+    }
+}
+
+
+/* ============================================================
+   PROGRAM 7: RaceCountdown.cs
+   Displays 3, 2, 1, GO and starts the race
+   ============================================================ */
+
+using UnityEngine;
+using TMPro;
+using System.Collections;
+
+public class RaceCountdown : MonoBehaviour
+{
+    public TextMeshProUGUI countdownText;
+
+    public CarController playerController;
+    public AIController aiController;
+    public LapManager lapManager;
+
+    void Start()
+    {
+        StartCoroutine(StartCountdown());
+    }
+
+    IEnumerator StartCountdown()
+    {
+        if (playerController != null)
+            playerController.enabled = false;
+
+        if (aiController != null)
+            aiController.enabled = false;
+
+        countdownText.text = "3";
+        yield return new WaitForSeconds(1f);
+
+        countdownText.text = "2";
+        yield return new WaitForSeconds(1f);
+
+        countdownText.text = "1";
+        yield return new WaitForSeconds(1f);
+
+        countdownText.text = "GO!";
+
+        if (playerController != null)
+            playerController.enabled = true;
+
+        if (aiController != null)
+            aiController.enabled = true;
+
+        if (lapManager != null)
+            lapManager.StartRace();
+
+        yield return new WaitForSeconds(1f);
+
+        countdownText.text = "";
+    }
+}
+
 ```
+### Output:
 
-## OUTPUT:
+<img width="1920" height="1080" alt="Screenshot 2026-12-06 185209" src="https://github.com/user-attachments/assets/e28cc228-0105-4a4c-9e1d-300fafc3d6d3" />
 
-<img width="1600" height="849" alt="WhatsApp Image 2026-12-07 at 8 22 34 AM" src="https://github.com/user-attachments/assets/1d26e4da-1a49-487d-93bb-1ebc2a1b9835" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-06 185228" src="https://github.com/user-attachments/assets/cf8da110-f328-4a00-8c3d-7fcc60f8ece0" />
 
-<img width="905" height="437" alt="WhatsApp Image 2026-12-07 at 8 22 35 AM" src="https://github.com/user-attachments/assets/e649862f-c421-4ff1-93bf-268ea6a636cb" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-06 185236" src="https://github.com/user-attachments/assets/8ccb9dce-3b2e-4bb9-9989-c60c4aa6054f" />
 
+### Result:
 
-## RESULT:
-
-Thus, the 2D strategy-based game **"Grid Skirmish – AI Tactical Battle"** was successfully developed using Unity and implemented using Artificial Intelligence techniques such as Utility-Based Decision Making and Breadth-First Search (BFS).
+Thus, a 3D Cartoon Circuit Racing Game was developed successfully using Unity 3D and C#. The game includes player-controlled vehicle movement, an AI opponent, a racing track, speedometer, countdown, lap counting and race timer.
